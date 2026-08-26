@@ -1,0 +1,1755 @@
+<title>Bancada IoT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+
+<style>
+/* ============================================================
+   TOKENS — tema claro é a base; escuro redefine só as variáveis
+   ============================================================ */
+:root {
+  --bg:        #F1F3F6;
+  --surface:   #FFFFFF;
+  --surface-2: #E7EBF1;
+  --ink:       #14181F;
+  --ink-2:     #515C6B;
+  --ink-3:     #8892A2;
+  --line:      #D7DDE6;
+  --line-soft: #E4E9F0;
+  --accent:    #17457A;
+  --accent-ink:#FFFFFF;
+
+  --s1: #C98207;  /* iluminação — âmbar   */
+  --s2: #1E7FA8;  /* estacionamento — sonar */
+  --s3: #2F8F5B;  /* estufa — verde       */
+
+  --led-off:   #C3CAD4;
+  --shadow:    0 1px 2px rgba(20,24,31,.05), 0 8px 24px -12px rgba(20,24,31,.18);
+
+  --step--1: .8125rem;
+  --step-0:  1rem;
+  --step-1:  1.1875rem;
+  --step-2:  1.5rem;
+  --step-3:  2rem;
+  --step-4:  2.75rem;
+
+  --sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --display: "Archivo", "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg:        #101319;
+    --surface:   #171B23;
+    --surface-2: #1E232D;
+    --ink:       #E8ECF2;
+    --ink-2:     #A5AFBE;
+    --ink-3:     #6E7A8B;
+    --line:      #2A313C;
+    --line-soft: #232935;
+    --accent:    #7DB0E8;
+    --accent-ink:#0D1017;
+
+    --s1: #F0B341;
+    --s2: #4FB6DE;
+    --s3: #55C489;
+
+    --led-off:   #333B47;
+    --shadow:    0 1px 2px rgba(0,0,0,.4), 0 10px 28px -14px rgba(0,0,0,.75);
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg:        #101319;
+  --surface:   #171B23;
+  --surface-2: #1E232D;
+  --ink:       #E8ECF2;
+  --ink-2:     #A5AFBE;
+  --ink-3:     #6E7A8B;
+  --line:      #2A313C;
+  --line-soft: #232935;
+  --accent:    #7DB0E8;
+  --accent-ink:#0D1017;
+
+  --s1: #F0B341;
+  --s2: #4FB6DE;
+  --s3: #55C489;
+
+  --led-off:   #333B47;
+  --shadow:    0 1px 2px rgba(0,0,0,.4), 0 10px 28px -14px rgba(0,0,0,.75);
+}
+
+/* ============================================================
+   BASE
+   ============================================================ */
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: var(--step-0);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--display);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -.02em;
+  text-wrap: balance;
+  margin: 0;
+}
+
+p { margin: 0; }
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+main { padding-bottom: 3rem; }
+
+.wrap {
+  width: min(100% - 2.5rem, 68rem);
+  margin-inline: auto;
+}
+
+.eyebrow {
+  font-family: var(--mono);
+  font-size: var(--step--1);
+  font-weight: 500;
+  letter-spacing: .11em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.lede { font-size: var(--step-1); color: var(--ink-2); max-width: 60ch; }
+
+/* ============================================================
+   NAV
+   ============================================================ */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+}
+
+.topbar__inner {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  min-height: 3.25rem;
+  flex-wrap: wrap;
+}
+
+.brand {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: var(--step--1);
+  letter-spacing: .01em;
+  color: var(--ink);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.navlinks { display: flex; gap: .25rem; margin-left: auto; flex-wrap: wrap; }
+
+.navlinks a {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .3rem .6rem;
+  border-radius: 4px;
+  font-size: var(--step--1);
+  color: var(--ink-2);
+  text-decoration: none;
+}
+.navlinks a:hover { background: var(--surface-2); color: var(--ink); }
+
+.navdot {
+  width: .5rem; height: .5rem; border-radius: 50%;
+  background: var(--dot, var(--ink-3));
+}
+
+/* ============================================================
+   HERO
+   ============================================================ */
+.hero { padding: 4.5rem 0 3rem; }
+
+.hero h1 {
+  font-size: clamp(2.25rem, 6vw, var(--step-4));
+  margin: .85rem 0 1rem;
+  max-width: 20ch;
+}
+
+.hero__meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 1px;
+  margin-top: 2.5rem;
+  background: var(--line);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.hero__meta div { background: var(--surface); padding: .85rem 1rem; }
+
+.hero__meta dt {
+  font-family: var(--mono);
+  font-size: .6875rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin: 0 0 .2rem;
+}
+
+.hero__meta dd { margin: 0; font-size: var(--step--1); font-weight: 500; }
+
+.todo {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: .6875rem;
+  letter-spacing: .06em;
+  padding: .1rem .4rem;
+  border-radius: 3px;
+  color: var(--s1);
+  border: 1px dashed color-mix(in srgb, var(--s1) 55%, transparent);
+  background: color-mix(in srgb, var(--s1) 10%, transparent);
+}
+
+/* ============================================================
+   SEÇÕES DE SISTEMA
+   ============================================================ */
+.system { padding: 3.5rem 0; border-top: 1px solid var(--line); scroll-margin-top: 4rem; }
+.system--1 { --hue: var(--s1); }
+.system--2 { --hue: var(--s2); }
+.system--3 { --hue: var(--s3); }
+
+.system__head { display: flex; flex-direction: column; gap: .6rem; margin-bottom: 2.25rem; }
+
+.system__tag {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  font-family: var(--mono);
+  font-size: var(--step--1);
+  font-weight: 500;
+  letter-spacing: .11em;
+  text-transform: uppercase;
+  color: var(--hue);
+}
+
+.system__tag::before {
+  content: "";
+  width: 1.75rem; height: 2px;
+  background: var(--hue);
+}
+
+.system__head h2 { font-size: clamp(1.75rem, 4vw, var(--step-3)); }
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: .7rem 1.1rem;
+  border-bottom: 1px solid var(--line-soft);
+  background: var(--surface-2);
+}
+
+.panel__head h3 {
+  font-size: var(--step--1);
+  font-family: var(--mono);
+  font-weight: 500;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.panel__body { padding: 1.1rem; }
+.panel__body > * + * { margin-top: 1rem; }
+
+/* --- regras (tabela verdade) --- */
+.rules { display: flex; flex-direction: column; gap: 1px; background: var(--line-soft); }
+
+.rule {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 1rem;
+  align-items: center;
+  background: var(--surface);
+  padding: .7rem 1.1rem;
+}
+
+.rule__cond { font-size: var(--step--1); color: var(--ink-2); }
+.rule__cond b { color: var(--ink); font-weight: 600; }
+
+.rule__out {
+  font-family: var(--mono);
+  font-size: .75rem;
+  font-weight: 500;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--hue);
+}
+
+/* --- tabelas --- */
+.tablewrap { overflow-x: auto; }
+
+table { width: 100%; border-collapse: collapse; font-size: var(--step--1); }
+
+th {
+  text-align: left;
+  font-family: var(--mono);
+  font-weight: 500;
+  font-size: .6875rem;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  padding: .45rem .7rem;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+td {
+  padding: .5rem .7rem;
+  border-bottom: 1px solid var(--line-soft);
+  vertical-align: top;
+}
+
+tbody tr:last-child td { border-bottom: 0; }
+
+td code, .pin {
+  font-family: var(--mono);
+  font-size: .8125rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.pin {
+  display: inline-block;
+  padding: .05rem .38rem;
+  border-radius: 3px;
+  background: var(--surface-2);
+  border: 1px solid var(--line-soft);
+  white-space: nowrap;
+}
+
+.pin--hue { color: var(--hue); border-color: color-mix(in srgb, var(--hue) 40%, transparent); background: color-mix(in srgb, var(--hue) 9%, transparent); }
+
+.pending {
+  display: inline-block;
+  min-width: 6rem;
+  border-bottom: 1px dashed var(--line);
+  color: var(--ink-3);
+  font-size: .75rem;
+  font-family: var(--mono);
+}
+
+/* ============================================================
+   SIMULADOR
+   ============================================================ */
+.sim { display: flex; flex-direction: column; gap: 1.1rem; }
+
+.sim__stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2.25rem;
+  padding: 1.6rem 1rem;
+  border-radius: 6px;
+  background:
+    radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--hue) 8%, transparent), transparent 70%),
+    var(--surface-2);
+  border: 1px solid var(--line-soft);
+}
+
+.ledbox { display: flex; flex-direction: column; align-items: center; gap: .55rem; }
+
+.led {
+  --lum: 0;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ledcolor, var(--hue)) calc(var(--lum) * 100%), var(--led-off));
+  box-shadow: 0 0 calc(var(--lum) * 26px) calc(var(--lum) * 5px) color-mix(in srgb, var(--ledcolor, var(--hue)) calc(var(--lum) * 55%), transparent),
+              inset 0 -2px 4px rgba(0,0,0,.22);
+  border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+  transition: background 60ms linear, box-shadow 60ms linear;
+}
+
+.ledbox span {
+  font-family: var(--mono);
+  font-size: .6875rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.controls { display: flex; flex-direction: column; gap: .9rem; }
+
+.ctrl { display: grid; gap: .3rem; }
+
+.ctrl__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  font-size: var(--step--1);
+}
+
+.ctrl__label { color: var(--ink-2); }
+
+.ctrl__val {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 1.25rem;
+  background: transparent;
+  cursor: pointer;
+  margin: 0;
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+}
+
+input[type="range"]::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 1rem; height: 1rem;
+  margin-top: -7px;
+  border-radius: 50%;
+  background: var(--hue);
+  border: 2px solid var(--surface);
+  box-shadow: 0 1px 3px rgba(0,0,0,.3);
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 1rem; height: 1rem;
+  border-radius: 50%;
+  background: var(--hue);
+  border: 2px solid var(--surface);
+  box-shadow: 0 1px 3px rgba(0,0,0,.3);
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+  font-size: var(--step--1);
+  color: var(--ink-2);
+  cursor: pointer;
+  user-select: none;
+}
+
+.toggle input { position: absolute; opacity: 0; width: 0; height: 0; }
+
+.toggle__track {
+  width: 2.4rem; height: 1.3rem;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  position: relative;
+  transition: background 140ms ease, border-color 140ms ease;
+  flex: none;
+}
+
+.toggle__track::after {
+  content: "";
+  position: absolute;
+  top: 2px; left: 2px;
+  width: 1rem; height: 1rem;
+  border-radius: 50%;
+  background: var(--ink-3);
+  transition: transform 140ms ease, background 140ms ease;
+}
+
+.toggle input:checked + .toggle__track { background: color-mix(in srgb, var(--hue) 22%, transparent); border-color: var(--hue); }
+.toggle input:checked + .toggle__track::after { transform: translateX(1.1rem); background: var(--hue); }
+.toggle input:focus-visible + .toggle__track { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.readout {
+  font-family: var(--mono);
+  font-size: .75rem;
+  line-height: 1.75;
+  padding: .7rem .85rem;
+  border-radius: 5px;
+  background: var(--surface-2);
+  border: 1px solid var(--line-soft);
+  color: var(--ink-2);
+  overflow-x: auto;
+  white-space: pre;
+  font-variant-numeric: tabular-nums;
+}
+
+.readout b { color: var(--ink); font-weight: 500; }
+
+.note { font-size: var(--step--1); color: var(--ink-3); }
+
+/* ============================================================
+   CÓDIGO
+   ============================================================ */
+.codewrap { position: relative; }
+
+pre {
+  margin: 0;
+  padding: 1.1rem;
+  max-height: 26rem;
+  overflow: auto;
+  font-family: var(--mono);
+  font-size: .78125rem;
+  line-height: 1.65;
+  background: var(--surface);
+  color: var(--ink);
+  tab-size: 2;
+}
+
+.codewrap--open pre { max-height: none; }
+
+.tok-com { color: var(--ink-3); font-style: italic; }
+.tok-key { color: var(--accent); font-weight: 500; }
+.tok-num { color: var(--hue); }
+
+.btn {
+  font-family: var(--mono);
+  font-size: .6875rem;
+  font-weight: 500;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  padding: .32rem .65rem;
+  border-radius: 4px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-2);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.btn:hover { color: var(--ink); border-color: var(--ink-3); }
+
+.btnrow { display: flex; gap: .4rem; }
+
+/* ============================================================
+   ENTREGAS
+   ============================================================ */
+.links { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: .75rem; }
+
+.linkcard {
+  display: flex;
+  flex-direction: column;
+  gap: .3rem;
+  padding: .9rem 1rem;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 120ms ease, transform 120ms ease;
+}
+
+a.linkcard:hover { border-color: var(--hue); transform: translateY(-1px); }
+
+.linkcard strong { font-size: var(--step--1); font-weight: 600; }
+.linkcard span { font-size: .75rem; color: var(--ink-3); font-family: var(--mono); }
+
+.linkcard--empty { border-style: dashed; background: transparent; }
+
+
+.stack { display: flex; flex-direction: column; }
+.stack > * + * { margin-top: 1.25rem; }
+.stack--lg > * + * { margin-top: 2rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  a.linkcard:hover { transform: none; }
+}
+</style>
+
+<header class="topbar">
+  <div class="wrap topbar__inner">
+    <a class="brand" href="#topo">Bancada IoT</a>
+    <nav class="navlinks">
+      <a href="#sistema-1"><i class="navdot" style="--dot: var(--s1)"></i>Iluminação</a>
+      <a href="#sistema-2"><i class="navdot" style="--dot: var(--s2)"></i>Estacionamento</a>
+      <a href="#sistema-3"><i class="navdot" style="--dot: var(--s3)"></i>Estufa</a>
+    </nav>
+  </div>
+</header>
+
+<main id="topo">
+
+  <!-- ==================== HERO ==================== -->
+  <section class="wrap hero">
+    <p class="eyebrow">Avaliação Prática · Internet das Coisas</p>
+    <h1>Três sistemas de sensoriamento e controle em Arduino</h1>
+    <p class="lede">
+      Protótipos montados no Tinkercad que transformam leituras de presença, luminosidade,
+      distância, temperatura e umidade em decisões automáticas de acionamento. Cada sistema
+      abaixo traz a regra de funcionamento, a montagem pino a pino, uma demonstração
+      interativa da lógica, o código-fonte e o quadro de testes.
+    </p>
+
+    <dl class="hero__meta">
+      <div><dt>Curso</dt><dd>Técnico em Desenvolvimento de Sistemas</dd></div>
+      <div><dt>Unidade curricular</dt><dd>Internet das Coisas</dd></div>
+      <div><dt>Docente</dt><dd>José Ricardo Maçaneiro</dd></div>
+      <div><dt>Turma</dt><dd>T TDES 2024/1 M1</dd></div>
+      <div><dt>Estudante</dt><dd>Guilherme Bello</dd></div>
+    </dl>
+  </section>
+
+  <!-- ==================== SISTEMA 1 ==================== -->
+  <section class="wrap system system--1" id="sistema-1">
+    <div class="system__head">
+      <p class="system__tag">Desafio 01 · Iluminação inteligente</p>
+      <h2>A luz acende só quando há alguém e falta claridade</h2>
+      <p class="lede">
+        Um sensor PIR responde à presença e um LDR mede a luz do ambiente. O LED só é
+        acionado quando as duas condições se combinam — e o brilho acompanha o quanto o
+        ambiente está escuro, em vez de apenas ligar e desligar.
+      </p>
+    </div>
+
+    <div class="stack stack--lg">
+
+      <div class="grid-2">
+        <!-- regra -->
+        <div class="panel">
+          <div class="panel__head"><h3>Regra de funcionamento</h3></div>
+          <div class="rules">
+            <div class="rule"><p class="rule__cond">Sem presença detectada</p><p class="rule__out">LED apagado</p></div>
+            <div class="rule"><p class="rule__cond"><b>Presença</b> + ambiente claro <span class="pin">A0 &gt; 630</span></p><p class="rule__out">LED apagado</p></div>
+            <div class="rule"><p class="rule__cond"><b>Presença</b> + penumbra <span class="pin">300–600</span></p><p class="rule__out">Brilho proporcional</p></div>
+            <div class="rule"><p class="rule__cond"><b>Presença</b> + ambiente escuro <span class="pin">A0 ≤ 300</span></p><p class="rule__out">Brilho máximo</p></div>
+          </div>
+        </div>
+
+        <!-- montagem -->
+        <div class="panel">
+          <div class="panel__head"><h3>Montagem</h3></div>
+          <div class="tablewrap">
+            <table>
+              <thead><tr><th>Componente</th><th>Terminal</th><th>Ligação</th></tr></thead>
+              <tbody>
+                <tr><td>Sensor PIR</td><td>VCC / SIG / GND</td><td><span class="pin">5V</span> <span class="pin pin--hue">D2</span> <span class="pin">GND</span></td></tr>
+                <tr><td>LDR</td><td>terminal 1</td><td><span class="pin">5V</span></td></tr>
+                <tr><td>LDR</td><td>terminal 2</td><td><span class="pin pin--hue">A0</span> + resistor 10 kΩ → <span class="pin">GND</span></td></tr>
+                <tr><td>LED</td><td>ânodo</td><td>resistor 220 Ω → <span class="pin pin--hue">D9 ~</span></td></tr>
+                <tr><td>LED</td><td>cátodo</td><td><span class="pin">GND</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="panel__body">
+            <p class="note">
+              O LDR e o resistor de 10 kΩ formam um divisor de tensão: quanto mais luz incide
+              no sensor, menor sua resistência e <em>maior</em> o valor lido em A0. O pino 9
+              foi escolhido por aceitar PWM, o que permite variar o brilho.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- simulador -->
+      <div class="panel">
+        <div class="panel__head">
+          <h3>Demonstração da lógica</h3>
+          <span class="eyebrow">mesma lógica do sketch</span>
+        </div>
+        <div class="panel__body">
+          <div class="sim">
+            <div class="sim__stage">
+              <div class="ledbox">
+                <div class="led" id="s1-led"></div>
+                <span>LED · D9</span>
+              </div>
+            </div>
+
+            <div class="controls">
+              <label class="toggle">
+                <input type="checkbox" id="s1-pir">
+                <span class="toggle__track"></span>
+                Presença detectada pelo PIR
+              </label>
+
+              <div class="ctrl">
+                <div class="ctrl__top">
+                  <label class="ctrl__label" for="s1-ldr">Luminosidade do ambiente</label>
+                  <span class="ctrl__val" id="s1-ldr-val">150</span>
+                </div>
+                <input type="range" id="s1-ldr" min="0" max="1023" value="150">
+              </div>
+            </div>
+
+            <p class="readout" id="s1-out"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- código -->
+      <div class="panel">
+        <div class="panel__head">
+          <h3>desafio1_iluminacao_inteligente.ino</h3>
+          <div class="btnrow">
+            <button class="btn" data-expand="s1-code">Expandir</button>
+            <button class="btn" data-copy="s1-code">Copiar</button>
+          </div>
+        </div>
+        <div class="codewrap" id="s1-code"><pre><code></code></pre></div>
+      </div>
+
+      <!-- testes -->
+      <div class="panel">
+        <div class="panel__head"><h3>Quadro de testes</h3></div>
+        <div class="tablewrap">
+          <table>
+            <thead><tr><th>Cenário</th><th>Presença</th><th>Leitura A0</th><th>Estado esperado</th><th>Estado observado</th></tr></thead>
+            <tbody>
+              <tr><td>Sala vazia à noite</td><td>não</td><td><code>~120</code></td><td>LED apagado</td><td><span class="pending"></span></td></tr>
+              <tr><td>Pessoa entra no escuro</td><td>sim</td><td><code>~120</code></td><td>LED aceso, brilho máximo</td><td><span class="pending"></span></td></tr>
+              <tr><td>Pessoa presente na penumbra</td><td>sim</td><td><code>~450</code></td><td>LED aceso, brilho médio</td><td><span class="pending"></span></td></tr>
+              <tr><td>Pessoa presente em dia claro</td><td>sim</td><td><code>~850</code></td><td>LED apagado</td><td><span class="pending"></span></td></tr>
+              <tr><td>Pessoa sai da sala (após 5 s)</td><td>não</td><td><code>~120</code></td><td>LED apaga</td><td><span class="pending"></span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- entregas -->
+      <div class="links">
+        <a class="linkcard" href="https://www.tinkercad.com/things/jwHdHar9EV8/editel?sharecode=Iy7wNpA93w_fA9DEhAvruGYAlQEhl4R2SGTzNvHpVuk" target="_blank" rel="noopener">
+          <strong>Circuito no Tinkercad</strong>
+          <span>abrir no Tinkercad →</span>
+        </a>
+        <a class="linkcard" href="https://www.loom.com/share/082abf5b1cc742b8bf93122bc1035155" target="_blank" rel="noopener">
+          <strong>Vídeo · demonstração no Tinkercad</strong>
+          <span>assistir no Loom →</span>
+        </a>
+        <a class="linkcard" href="https://youtube.com/shorts/TZc0d7NLVCA?si=kIQaIJjwe-_9sgON" target="_blank" rel="noopener">
+          <strong>Vídeo · explicação dos sensores e da lógica</strong>
+          <span>assistir no YouTube →</span>
+        </a>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ==================== SISTEMA 2 ==================== -->
+  <section class="wrap system system--2" id="sistema-2">
+    <div class="system__head">
+      <p class="system__tag">Desafio 02 · Estacionamento inteligente</p>
+      <h2>O alerta acelera conforme o obstáculo se aproxima</h2>
+      <p class="lede">
+        O sensor ultrassônico mede a distância até o obstáculo e o potenciômetro define
+        o limite de segurança — sem alterar o código. Entre o limite e a metade dele o LED
+        pisca cada vez mais rápido; dentro da zona crítica, ele fica aceso.
+      </p>
+    </div>
+
+    <div class="stack stack--lg">
+
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel__head"><h3>Regra de funcionamento</h3></div>
+          <div class="rules">
+            <div class="rule"><p class="rule__cond">Distância <b>maior</b> que o limite</p><p class="rule__out">LED apagado</p></div>
+            <div class="rule"><p class="rule__cond">Entre o limite e a <b>metade</b> dele</p><p class="rule__out">Pisca 600 → 60 ms</p></div>
+            <div class="rule"><p class="rule__cond">Dentro da <b>zona crítica</b></p><p class="rule__out">LED aceso fixo</p></div>
+            <div class="rule"><p class="rule__cond">Potenciômetro define o limite</p><p class="rule__out">5 a 50 cm</p></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel__head"><h3>Montagem</h3></div>
+          <div class="tablewrap">
+            <table>
+              <thead><tr><th>Componente</th><th>Terminal</th><th>Ligação</th></tr></thead>
+              <tbody>
+                <tr><td>HC-SR04</td><td>VCC / GND</td><td><span class="pin">5V</span> <span class="pin">GND</span></td></tr>
+                <tr><td>HC-SR04</td><td>TRIG</td><td><span class="pin pin--hue">D9</span></td></tr>
+                <tr><td>HC-SR04</td><td>ECHO</td><td><span class="pin pin--hue">D10</span></td></tr>
+                <tr><td>Potenciômetro</td><td>1 / cursor / 2</td><td><span class="pin">5V</span> <span class="pin pin--hue">A0</span> <span class="pin">GND</span></td></tr>
+                <tr><td>LED</td><td>ânodo / cátodo</td><td>220 Ω → <span class="pin pin--hue">D3</span> · <span class="pin">GND</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="panel__body">
+            <p class="note">
+              A distância vem do tempo de eco: <code>cm = duração ÷ 58</code>. Um timeout de
+              30 ms no <code>pulseIn()</code> impede que o programa trave quando não há
+              obstáculo à frente.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel__head">
+          <h3>Demonstração da lógica</h3>
+          <span class="eyebrow">mesma lógica do sketch</span>
+        </div>
+        <div class="panel__body">
+          <div class="sim">
+            <div class="sim__stage">
+              <div class="ledbox">
+                <div class="led" id="s2-led"></div>
+                <span>LED · D3</span>
+              </div>
+            </div>
+
+            <div class="controls">
+              <div class="ctrl">
+                <div class="ctrl__top">
+                  <label class="ctrl__label" for="s2-dist">Distância medida pelo ultrassom</label>
+                  <span class="ctrl__val" id="s2-dist-val">40,0 cm</span>
+                </div>
+                <input type="range" id="s2-dist" min="2" max="80" step="0.5" value="40">
+              </div>
+
+              <div class="ctrl">
+                <div class="ctrl__top">
+                  <label class="ctrl__label" for="s2-pot">Potenciômetro · limite de segurança</label>
+                  <span class="ctrl__val" id="s2-pot-val">20 cm</span>
+                </div>
+                <input type="range" id="s2-pot" min="0" max="1023" value="341">
+              </div>
+            </div>
+
+            <p class="readout" id="s2-out"></p>
+            <p class="note">
+              Nesta demonstração o pisca mais rápido está limitado a 140 ms para não gerar
+              cintilação intensa na tela; no Arduino o intervalo chega a 60 ms.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel__head">
+          <h3>desafio2_estacionamento_inteligente.ino</h3>
+          <div class="btnrow">
+            <button class="btn" data-expand="s2-code">Expandir</button>
+            <button class="btn" data-copy="s2-code">Copiar</button>
+          </div>
+        </div>
+        <div class="codewrap" id="s2-code"><pre><code></code></pre></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel__head"><h3>Quadro de testes</h3></div>
+        <div class="tablewrap">
+          <table>
+            <thead><tr><th>Cenário</th><th>Limite (pot.)</th><th>Distância</th><th>Estado esperado</th><th>Estado observado</th></tr></thead>
+            <tbody>
+              <tr><td>Vaga livre</td><td><code>20 cm</code></td><td><code>60 cm</code></td><td>LED apagado</td><td><span class="pending"></span></td></tr>
+              <tr><td>Veículo se aproximando</td><td><code>20 cm</code></td><td><code>18 cm</code></td><td>LED piscando lento</td><td><span class="pending"></span></td></tr>
+              <tr><td>Perto da zona crítica</td><td><code>20 cm</code></td><td><code>12 cm</code></td><td>LED piscando rápido</td><td><span class="pending"></span></td></tr>
+              <tr><td>Dentro da zona crítica</td><td><code>20 cm</code></td><td><code>6 cm</code></td><td>LED aceso fixo</td><td><span class="pending"></span></td></tr>
+              <tr><td>Limite reduzido no potenciômetro</td><td><code>10 cm</code></td><td><code>18 cm</code></td><td>LED apagado</td><td><span class="pending"></span></td></tr>
+              <tr><td>Limite ampliado no potenciômetro</td><td><code>45 cm</code></td><td><code>40 cm</code></td><td>LED piscando lento</td><td><span class="pending"></span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="links">
+        <a class="linkcard" href="https://www.tinkercad.com/things/apGWifr7sBF/editel?sharecode=NyN88EDGMvNQY6dih_iRFjV_BkLlw9ukdIiYKLzuypY" target="_blank" rel="noopener">
+          <strong>Circuito no Tinkercad</strong>
+          <span>abrir no Tinkercad →</span>
+        </a>
+        <a class="linkcard" href="https://www.loom.com/share/e1c1214869e841a4940582e6096c8c6b" target="_blank" rel="noopener">
+          <strong>Vídeo · demonstração no Tinkercad</strong>
+          <span>assistir no Loom →</span>
+        </a>
+        <a class="linkcard" href="https://youtube.com/shorts/TGuJfFWFxi4?si=T3vm0xzNFkEE1h7M" target="_blank" rel="noopener">
+          <strong>Vídeo · explicação do potenciômetro e das faixas</strong>
+          <span>assistir no YouTube →</span>
+        </a>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ==================== SISTEMA 3 ==================== -->
+  <section class="wrap system system--3" id="sistema-3">
+    <div class="system__head">
+      <p class="system__tag">Desafio 03 · Ambiente inteligente</p>
+      <h2>Três LEDs traduzem o clima dentro da estufa</h2>
+      <p class="lede">
+        Temperatura e umidade são comparadas com as faixas ideais da cultura. Quando as duas
+        saem da faixa ao mesmo tempo, vermelho e amarelo piscam alternados — um padrão que
+        não se confunde com nenhum alerta isolado. Todas as leituras vão para o Monitor Serial.
+      </p>
+    </div>
+
+    <div class="stack stack--lg">
+
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel__head"><h3>Regra de funcionamento</h3></div>
+          <div class="rules">
+            <div class="rule"><p class="rule__cond">Temperatura <b>18–30 °C</b> e umidade <b>40–80 %</b></p><p class="rule__out">Verde aceso</p></div>
+            <div class="rule"><p class="rule__cond">Temperatura acima de 30 °C</p><p class="rule__out">Vermelho fixo</p></div>
+            <div class="rule"><p class="rule__cond">Temperatura abaixo de 18 °C</p><p class="rule__out">Vermelho piscando</p></div>
+            <div class="rule"><p class="rule__cond">Umidade abaixo de 40 %</p><p class="rule__out">Amarelo fixo</p></div>
+            <div class="rule"><p class="rule__cond">Umidade acima de 80 %</p><p class="rule__out">Amarelo piscando</p></div>
+            <div class="rule"><p class="rule__cond"><b>As duas condições juntas</b></p><p class="rule__out">Alternado 250 ms</p></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel__head"><h3>Montagem</h3></div>
+          <div class="tablewrap">
+            <table>
+              <thead><tr><th>Componente</th><th>Terminal</th><th>Ligação</th></tr></thead>
+              <tbody>
+                <tr><td>TMP36</td><td>+Vs / Vout / GND</td><td><span class="pin">5V</span> <span class="pin pin--hue">A0</span> <span class="pin">GND</span></td></tr>
+                <tr><td>Potenciômetro (umidade)</td><td>1 / cursor / 2</td><td><span class="pin">5V</span> <span class="pin pin--hue">A1</span> <span class="pin">GND</span></td></tr>
+                <tr><td>LED verde</td><td>ânodo</td><td>220 Ω → <span class="pin pin--hue">D11</span></td></tr>
+                <tr><td>LED amarelo</td><td>ânodo</td><td>220 Ω → <span class="pin pin--hue">D12</span></td></tr>
+                <tr><td>LED vermelho</td><td>ânodo</td><td>220 Ω → <span class="pin pin--hue">D13</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="panel__body">
+            <p class="note">
+              O Tinkercad não oferece sensor de umidade na biblioteca de componentes, então
+              a grandeza é simulada por um potenciômetro em A1 representando 0–100 % UR.
+              A conversão está isolada na função <code>lerUmidade()</code>: para usar um
+              sensor real, troca-se apenas o corpo dessa função.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel__head">
+          <h3>Demonstração da lógica</h3>
+          <span class="eyebrow">mesma lógica do sketch</span>
+        </div>
+        <div class="panel__body">
+          <div class="sim">
+            <div class="sim__stage">
+              <div class="ledbox"><div class="led" id="s3-led-v" style="--ledcolor: #2FA35F"></div><span>Verde · D11</span></div>
+              <div class="ledbox"><div class="led" id="s3-led-a" style="--ledcolor: #E0A80B"></div><span>Amarelo · D12</span></div>
+              <div class="ledbox"><div class="led" id="s3-led-r" style="--ledcolor: #D8453C"></div><span>Vermelho · D13</span></div>
+            </div>
+
+            <div class="controls">
+              <div class="ctrl">
+                <div class="ctrl__top">
+                  <label class="ctrl__label" for="s3-temp">Temperatura na estufa</label>
+                  <span class="ctrl__val" id="s3-temp-val">24,0 °C</span>
+                </div>
+                <input type="range" id="s3-temp" min="-5" max="45" step="0.5" value="24">
+              </div>
+
+              <div class="ctrl">
+                <div class="ctrl__top">
+                  <label class="ctrl__label" for="s3-umid">Umidade relativa</label>
+                  <span class="ctrl__val" id="s3-umid-val">60 %</span>
+                </div>
+                <input type="range" id="s3-umid" min="0" max="100" step="1" value="60">
+              </div>
+            </div>
+
+            <p class="readout" id="s3-out"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel__head">
+          <h3>desafio3_ambiente_inteligente.ino</h3>
+          <div class="btnrow">
+            <button class="btn" data-expand="s3-code">Expandir</button>
+            <button class="btn" data-copy="s3-code">Copiar</button>
+          </div>
+        </div>
+        <div class="codewrap" id="s3-code"><pre><code></code></pre></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel__head"><h3>Quadro de testes</h3></div>
+        <div class="tablewrap">
+          <table>
+            <thead><tr><th>Cenário</th><th>Temperatura</th><th>Umidade</th><th>Estado esperado</th><th>Estado observado</th></tr></thead>
+            <tbody>
+              <tr><td>Estufa em condição ideal</td><td><code>24 °C</code></td><td><code>60 %</code></td><td>Verde aceso</td><td><span class="pending"></span></td></tr>
+              <tr><td>Calor excessivo</td><td><code>35 °C</code></td><td><code>60 %</code></td><td>Vermelho fixo</td><td><span class="pending"></span></td></tr>
+              <tr><td>Frio excessivo</td><td><code>12 °C</code></td><td><code>60 %</code></td><td>Vermelho piscando</td><td><span class="pending"></span></td></tr>
+              <tr><td>Ar seco</td><td><code>24 °C</code></td><td><code>25 %</code></td><td>Amarelo fixo</td><td><span class="pending"></span></td></tr>
+              <tr><td>Ar saturado</td><td><code>24 °C</code></td><td><code>92 %</code></td><td>Amarelo piscando</td><td><span class="pending"></span></td></tr>
+              <tr><td>Calor + ar seco (duas condições)</td><td><code>35 °C</code></td><td><code>25 %</code></td><td>Vermelho e amarelo alternando</td><td><span class="pending"></span></td></tr>
+              <tr><td>Retorno ao normal</td><td><code>24 °C</code></td><td><code>60 %</code></td><td>Verde aceso</td><td><span class="pending"></span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="links">
+        <a class="linkcard" href="https://www.tinkercad.com/things/4gektQIUOsP/editel?sharecode=sZERZTmxD-f-uQWtUo1IM8u-FwdVbB9LWeCGGnpcwPY" target="_blank" rel="noopener">
+          <strong>Circuito no Tinkercad</strong>
+          <span>abrir no Tinkercad →</span>
+        </a>
+        <a class="linkcard" href="https://www.loom.com/share/bcd0a49dbc904baca3d1c1d517da00e3" target="_blank" rel="noopener">
+          <strong>Vídeo · demonstração no Tinkercad</strong>
+          <span>assistir no Loom →</span>
+        </a>
+        <a class="linkcard" href="https://youtube.com/shorts/TlDMJ_QyVU4?si=UAdvzAEc4E3nc5H-" target="_blank" rel="noopener">
+          <strong>Vídeo · explicação da lógica e dos indicadores</strong>
+          <span>assistir no YouTube →</span>
+        </a>
+      </div>
+
+    </div>
+  </section>
+
+
+</main>
+
+<!-- ============================================================
+     CÓDIGO-FONTE DOS SKETCHES (texto puro, injetado via JS)
+     ============================================================ -->
+<script type="text/plain" id="src-s1">/* ============================================================
+   DESAFIO 1 - ILUMINACAO INTELIGENTE
+   Curso Tecnico em Desenvolvimento de Sistemas - IoT (SENAI)
+
+   Sensores:
+     - PIR (presenca/movimento)  -> pino digital 2
+     - LDR (luminosidade)        -> pino analogico A0
+   Atuador:
+     - LED + resistor 220 ohms   -> pino 9 (PWM)
+
+   Logica exigida:
+     Pessoa presente + ambiente escuro -> LED ligado
+     Pessoa presente + ambiente claro  -> LED desligado
+     Sem pessoa                        -> LED desligado
+
+   Extra (exigido na avaliacao pratica): o LED tem DIFERENTES
+   COMPORTAMENTOS POR INTENSIDADE - quanto mais escuro o
+   ambiente, maior o brilho do LED (via PWM).
+   ============================================================ */
+
+// ---------------- Mapeamento de pinos ----------------
+const uint8_t PINO_PIR = 2;   // saida digital do sensor de presenca
+const uint8_t PINO_LDR = A0;  // divisor de tensao do LDR
+const uint8_t PINO_LED = 9;   // pino com PWM (~)
+
+// ---------------- Parametros de calibracao ----------------
+// No divisor usado (LDR -> 5V / A0 -> 10k -> GND):
+// MAIS luz = leitura MAIOR;  MENOS luz = leitura MENOR.
+const int LIMIAR_ESCURO = 300;  // abaixo disso: ambiente escuro
+const int LIMIAR_CLARO  = 600;  // acima disso: ambiente claro
+const int HISTERESE     = 30;   // evita o LED "piscar" no limite
+
+const int BRILHO_MAX = 255;  // brilho no escuro total
+const int BRILHO_MIN = 40;   // brilho na penumbra
+
+// Tempo que a luz permanece acesa apos o ultimo movimento (ms)
+const unsigned long TEMPO_RETENCAO = 5000;
+
+// ---------------- Estado do sistema ----------------
+bool ambienteClaro = false;          // memoria para a histerese
+unsigned long ultimoMovimento = 0;   // millis() da ultima deteccao
+bool presencaAtiva = false;
+
+const unsigned long INTERVALO_LOG = 500;
+unsigned long ultimoLog = 0;
+
+void setup() {
+  pinMode(PINO_PIR, INPUT);
+  pinMode(PINO_LED, OUTPUT);
+  Serial.begin(9600);
+  Serial.println(F("=== Desafio 1 - Iluminacao Inteligente ==="));
+  Serial.println(F("LDR\tPresenca\tAmbiente\tBrilho"));
+}
+
+void loop() {
+  // ---------- 1) LEITURA DOS SENSORES ----------
+  bool movimento = digitalRead(PINO_PIR);   // HIGH = movimento detectado
+  int  luz       = analogRead(PINO_LDR);    // 0..1023
+
+  // ---------- 2) TRATAMENTO DA PRESENCA ----------
+  // O PIR gera pulsos curtos. A retencao mantem a presenca
+  // valida por alguns segundos apos o ultimo pulso.
+  if (movimento) {
+    ultimoMovimento = millis();
+  }
+  presencaAtiva = (millis() - ultimoMovimento) < TEMPO_RETENCAO;
+
+  // ---------- 3) CLASSIFICACAO DA LUMINOSIDADE (com histerese) ----------
+  if (ambienteClaro) {
+    if (luz < (LIMIAR_CLARO - HISTERESE)) ambienteClaro = false;
+  } else {
+    if (luz > (LIMIAR_CLARO + HISTERESE)) ambienteClaro = true;
+  }
+
+  // ---------- 4) DECISAO / ACIONAMENTO ----------
+  int brilho = 0;
+
+  if (!presencaAtiva) {
+    brilho = 0;                       // Sem pessoa -> LED desligado
+  } else if (ambienteClaro) {
+    brilho = 0;                       // Pessoa + claro -> LED desligado
+  } else {
+    // Pessoa + escuro -> LED ligado, com brilho proporcional
+    if (luz <= LIMIAR_ESCURO) {
+      brilho = BRILHO_MAX;            // escuro total -> brilho maximo
+    } else {
+      // penumbra: quanto mais luz natural, menos luz artificial
+      brilho = map(luz, LIMIAR_ESCURO, LIMIAR_CLARO, BRILHO_MAX, BRILHO_MIN);
+      brilho = constrain(brilho, BRILHO_MIN, BRILHO_MAX);
+    }
+  }
+
+  analogWrite(PINO_LED, brilho);
+
+  // ---------- 5) RASTREABILIDADE (Monitor Serial) ----------
+  if (millis() - ultimoLog >= INTERVALO_LOG) {
+    ultimoLog = millis();
+    Serial.print(luz);
+    Serial.print(F("\t"));
+    Serial.print(presencaAtiva ? F("PRESENTE") : F("AUSENTE "));
+    Serial.print(F("\t"));
+    if (ambienteClaro)               Serial.print(F("CLARO   "));
+    else if (luz <= LIMIAR_ESCURO)   Serial.print(F("ESCURO  "));
+    else                             Serial.print(F("PENUMBRA"));
+    Serial.print(F("\t"));
+    Serial.println(brilho);
+  }
+
+  delay(50);
+}
+</script>
+
+<script type="text/plain" id="src-s2">/* ============================================================
+   DESAFIO 2 - ESTACIONAMENTO INTELIGENTE
+   Curso Tecnico em Desenvolvimento de Sistemas - IoT (SENAI)
+
+   Sensores / entradas:
+     - Sensor ultrassonico HC-SR04 -> TRIG = 9, ECHO = 10
+     - Potenciometro               -> A0  (define a distancia limite)
+   Atuador:
+     - LED + resistor 220 ohms     -> pino 3
+
+   Regras:
+     distancia > LIMITE            -> LED desligado
+     LIMITE/2 < distancia <= LIMITE-> LED piscando
+     distancia <= LIMITE/2         -> LED ligado continuamente
+
+   Desafio adicional: o LED pisca CADA VEZ MAIS RAPIDO conforme
+   o objeto se aproxima (intervalo variavel, sem usar delay()).
+   ============================================================ */
+
+// ---------------- Mapeamento de pinos ----------------
+const uint8_t PINO_TRIG = 9;
+const uint8_t PINO_ECHO = 10;
+const uint8_t PINO_POT  = A0;
+const uint8_t PINO_LED  = 3;
+
+// ---------------- Parametros ----------------
+const int LIMITE_MIN_CM = 5;    // menor distancia de seguranca ajustavel
+const int LIMITE_MAX_CM = 50;   // maior distancia de seguranca ajustavel
+
+const unsigned long PISCA_LENTO  = 600;  // intervalo na borda do limite (ms)
+const unsigned long PISCA_RAPIDO = 60;   // intervalo perto da zona critica (ms)
+
+const float DISTANCIA_MAXIMA = 400.0;    // alcance do HC-SR04 (cm)
+
+// ---------------- Estado ----------------
+bool ledPiscaLigado = false;
+unsigned long ultimaTroca = 0;
+
+unsigned long ultimoLog = 0;
+const unsigned long INTERVALO_LOG = 300;
+
+void setup() {
+  pinMode(PINO_TRIG, OUTPUT);
+  pinMode(PINO_ECHO, INPUT);
+  pinMode(PINO_LED, OUTPUT);
+  Serial.begin(9600);
+  Serial.println(F("=== Desafio 2 - Estacionamento Inteligente ==="));
+  Serial.println(F("Pot\tLimite(cm)\tDist(cm)\tEstado"));
+}
+
+/* Dispara o pulso e converte o tempo de eco em centimetros.
+   Velocidade do som ~ 340 m/s -> 29,1 us por cm (ida e volta / 2). */
+float medirDistanciaCm() {
+  digitalWrite(PINO_TRIG, LOW);
+  delayMicroseconds(2);
+  digitalWrite(PINO_TRIG, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(PINO_TRIG, LOW);
+
+  // timeout de 30 ms ~ 5 m; evita travar o loop se nao houver eco
+  unsigned long duracao = pulseIn(PINO_ECHO, HIGH, 30000UL);
+  if (duracao == 0) return DISTANCIA_MAXIMA;   // nada detectado
+
+  return duracao / 58.0;
+}
+
+void loop() {
+  // ---------- 1) LEITURA DAS ENTRADAS ----------
+  int leituraPot = analogRead(PINO_POT);                 // 0..1023
+  int limiteCm   = map(leituraPot, 0, 1023, LIMITE_MIN_CM, LIMITE_MAX_CM);
+  int zonaCritica = limiteCm / 2;                        // metade do limite
+
+  float distancia = medirDistanciaCm();
+
+  // ---------- 2) DECISAO / ACIONAMENTO ----------
+  const char* estado;
+
+  if (distancia > limiteCm) {
+    // Objeto distante -> LED desligado
+    digitalWrite(PINO_LED, LOW);
+    ledPiscaLigado = false;
+    estado = "LIVRE (LED off)";
+
+  } else if (distancia > zonaCritica) {
+    // Objeto se aproximando -> LED piscando cada vez mais rapido
+    unsigned long intervalo = (unsigned long) map(
+        (long) distancia, zonaCritica, limiteCm, PISCA_RAPIDO, PISCA_LENTO);
+    intervalo = constrain(intervalo, PISCA_RAPIDO, PISCA_LENTO);
+
+    if (millis() - ultimaTroca >= intervalo) {
+      ultimaTroca = millis();
+      ledPiscaLigado = !ledPiscaLigado;
+      digitalWrite(PINO_LED, ledPiscaLigado ? HIGH : LOW);
+    }
+    estado = "ALERTA (piscando)";
+
+  } else {
+    // Objeto dentro da distancia critica -> LED ligado continuamente
+    digitalWrite(PINO_LED, HIGH);
+    ledPiscaLigado = true;
+    estado = "PARE (LED fixo)";
+  }
+
+  // ---------- 3) RASTREABILIDADE (Monitor Serial) ----------
+  if (millis() - ultimoLog >= INTERVALO_LOG) {
+    ultimoLog = millis();
+    Serial.print(leituraPot);
+    Serial.print(F("\t"));
+    Serial.print(limiteCm);
+    Serial.print(F("\t\t"));
+    Serial.print(distancia, 1);
+    Serial.print(F("\t\t"));
+    Serial.println(estado);
+  }
+
+  delay(20);   // pequeno intervalo entre disparos do ultrassom
+}
+</script>
+
+<script type="text/plain" id="src-s3">/* ============================================================
+   DESAFIO 3 - AMBIENTE INTELIGENTE (ESTUFA)
+   Curso Tecnico em Desenvolvimento de Sistemas - IoT (SENAI)
+
+   Entradas:
+     - Sensor de temperatura TMP36   -> A0
+     - Sensor de umidade             -> A1
+       (o Tinkercad nao possui DHT11; a umidade e simulada por um
+        potenciometro ligado em A1, que representa 0% a 100% UR.
+        A conversao esta isolada na funcao lerUmidade(), bastando
+        troca-la caso um sensor real seja usado.)
+   Saidas:
+     - LED VERDE    -> pino 11   (condicao adequada)
+     - LED AMARELO  -> pino 12   (umidade inadequada)
+     - LED VERMELHO -> pino 13   (temperatura inadequada)
+     - Monitor Serial: registro das leituras e do estado do sistema
+
+   Regras:
+     Temp e umidade dentro da faixa -> LED verde ligado
+     Temperatura acima do limite    -> LED vermelho ligado (fixo)
+     Temperatura abaixo do limite   -> LED vermelho piscando lento
+     Umidade abaixo do limite       -> LED amarelo ligado (fixo)
+     Umidade acima do limite        -> LED amarelo piscando lento
+
+   Desafio adicional (condicoes simultaneas):
+     Quando temperatura E umidade estao fora da faixa ao mesmo
+     tempo, vermelho e amarelo piscam ALTERNADAMENTE (efeito de
+     alarme), deixando claro que ha duas condicoes ativas.
+   ============================================================ */
+
+// ---------------- Mapeamento de pinos ----------------
+const uint8_t PINO_TEMP    = A0;
+const uint8_t PINO_UMID    = A1;
+const uint8_t LED_VERDE    = 11;
+const uint8_t LED_AMARELO  = 12;
+const uint8_t LED_VERMELHO = 13;
+
+// ---------------- Valores de referencia da estufa ----------------
+const float TEMP_MIN = 18.0;   // graus Celsius
+const float TEMP_MAX = 30.0;
+const float UMID_MIN = 40.0;   // % de umidade relativa
+const float UMID_MAX = 80.0;
+
+const float HIST_TEMP = 0.5;   // histerese para evitar oscilacao
+const float HIST_UMID = 2.0;
+
+// ---------------- Tempos ----------------
+const unsigned long PISCA_SIMPLES  = 800;  // alerta unico
+const unsigned long PISCA_ALTERNADO = 250; // alarme duplo
+const unsigned long INTERVALO_LOG  = 1000;
+
+// ---------------- Estado ----------------
+bool tempAlta = false, tempBaixa = false;
+bool umidBaixa = false, umidAlta = false;
+
+bool faseBlink = false;
+unsigned long ultimaTrocaBlink = 0;
+unsigned long ultimoLog = 0;
+
+void setup() {
+  pinMode(LED_VERDE, OUTPUT);
+  pinMode(LED_AMARELO, OUTPUT);
+  pinMode(LED_VERMELHO, OUTPUT);
+  Serial.begin(9600);
+  Serial.println(F("=== Desafio 3 - Ambiente Inteligente (Estufa) ==="));
+  Serial.print(F("Faixa ideal -> Temp: "));
+  Serial.print(TEMP_MIN); Serial.print(F(" a ")); Serial.print(TEMP_MAX);
+  Serial.print(F(" C | Umidade: "));
+  Serial.print(UMID_MIN); Serial.print(F(" a ")); Serial.print(UMID_MAX);
+  Serial.println(F(" %"));
+  Serial.println(F("Temp(C)\tUmid(%)\tVerde\tAmarelo\tVermelho\tEstado"));
+}
+
+/* TMP36: Vout = 500 mV + 10 mV/C  ->  T = (V - 0,5) * 100 */
+float lerTemperatura() {
+  int leitura = analogRead(PINO_TEMP);
+  float tensao = leitura * (5.0 / 1023.0);
+  return (tensao - 0.5) * 100.0;
+}
+
+/* Umidade simulada pelo potenciometro: 0..1023 -> 0..100 % UR.
+   Para um sensor real, substituir apenas o corpo desta funcao. */
+float lerUmidade() {
+  int leitura = analogRead(PINO_UMID);
+  return leitura * (100.0 / 1023.0);
+}
+
+/* Comparacao com histerese: mantem o estado enquanto a grandeza
+   nao ultrapassar o limite com folga, evitando LED tremendo. */
+bool acima(float valor, float limite, float hist, bool estadoAtual) {
+  if (estadoAtual) return valor > (limite - hist);
+  return valor > (limite + hist);
+}
+
+bool abaixo(float valor, float limite, float hist, bool estadoAtual) {
+  if (estadoAtual) return valor < (limite + hist);
+  return valor < (limite - hist);
+}
+
+void loop() {
+  // ---------- 1) LEITURA DOS SENSORES ----------
+  float temperatura = lerTemperatura();
+  float umidade     = lerUmidade();
+
+  // ---------- 2) AVALIACAO DAS CONDICOES ----------
+  tempAlta  = acima(temperatura, TEMP_MAX, HIST_TEMP, tempAlta);
+  tempBaixa = abaixo(temperatura, TEMP_MIN, HIST_TEMP, tempBaixa);
+  umidAlta  = acima(umidade, UMID_MAX, HIST_UMID, umidAlta);
+  umidBaixa = abaixo(umidade, UMID_MIN, HIST_UMID, umidBaixa);
+
+  bool problemaTemp = tempAlta || tempBaixa;
+  bool problemaUmid = umidAlta || umidBaixa;
+  bool ambienteOk   = !problemaTemp && !problemaUmid;
+
+  // ---------- 3) BASE DE TEMPO PARA OS PISCAS ----------
+  unsigned long periodo = (problemaTemp && problemaUmid)
+                          ? PISCA_ALTERNADO : PISCA_SIMPLES;
+  if (millis() - ultimaTrocaBlink >= periodo) {
+    ultimaTrocaBlink = millis();
+    faseBlink = !faseBlink;
+  }
+
+  // ---------- 4) ACIONAMENTO DOS LEDS ----------
+  bool verde = false, amarelo = false, vermelho = false;
+  const char* estado;
+
+  if (ambienteOk) {
+    verde = true;
+    estado = "ADEQUADO";
+
+  } else if (problemaTemp && problemaUmid) {
+    // Duas condicoes ao mesmo tempo -> piscam alternadamente
+    vermelho = faseBlink;
+    amarelo  = !faseBlink;
+    if      (tempAlta  && umidBaixa) estado = "ALARME: temp ALTA + umidade BAIXA";
+    else if (tempAlta  && umidAlta)  estado = "ALARME: temp ALTA + umidade ALTA";
+    else if (tempBaixa && umidBaixa) estado = "ALARME: temp BAIXA + umidade BAIXA";
+    else                             estado = "ALARME: temp BAIXA + umidade ALTA";
+
+  } else if (problemaTemp) {
+    vermelho = tempAlta ? true : faseBlink;   // alta = fixo, baixa = piscando
+    estado = tempAlta ? "TEMPERATURA ALTA" : "TEMPERATURA BAIXA";
+
+  } else {
+    amarelo = umidBaixa ? true : faseBlink;   // baixa = fixo, alta = piscando
+    estado = umidBaixa ? "UMIDADE BAIXA" : "UMIDADE ALTA";
+  }
+
+  digitalWrite(LED_VERDE,    verde    ? HIGH : LOW);
+  digitalWrite(LED_AMARELO,  amarelo  ? HIGH : LOW);
+  digitalWrite(LED_VERMELHO, vermelho ? HIGH : LOW);
+
+  // ---------- 5) COMUNICACAO DE DADOS (Monitor Serial) ----------
+  if (millis() - ultimoLog >= INTERVALO_LOG) {
+    ultimoLog = millis();
+    Serial.print(temperatura, 1);  Serial.print(F("\t"));
+    Serial.print(umidade, 1);      Serial.print(F("\t"));
+    Serial.print(verde    ? F("ON ") : F("off")); Serial.print(F("\t"));
+    Serial.print(amarelo  ? F("ON ") : F("off")); Serial.print(F("\t"));
+    Serial.print(vermelho ? F("ON ") : F("off")); Serial.print(F("\t\t"));
+    Serial.println(estado);
+  }
+
+  delay(50);
+}
+</script>
+
+<script>
+(function () {
+  "use strict";
+
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------- utilitários ---------- */
+  function map(x, inMin, inMax, outMin, outMax) {
+    return (x - inMin) * (outMax - outMin) / (inMax - inMin) + outMin;
+  }
+  function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
+  function num(v, casas) {
+    return v.toFixed(casas).replace(".", ",");
+  }
+  function pad(s, n) {
+    s = String(s);
+    while (s.length < n) s += " ";
+    return s;
+  }
+
+  /* ============================================================
+     CÓDIGO: injeção + realce de sintaxe
+     ============================================================ */
+  var KEYWORDS = /\b(const|uint8_t|int|float|bool|void|char|unsigned|long|if|else|return|true|false|HIGH|LOW|INPUT|OUTPUT|setup|loop)\b/;
+
+  function escapeHtml(s) {
+    return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  function highlight(src) {
+    var esc = escapeHtml(src);
+    var master = new RegExp(
+      "(\\/\\*[\\s\\S]*?\\*\\/|\\/\\/[^\\n]*)" +
+      "|(\\b\\d+\\.?\\d*\\b)" +
+      "|" + KEYWORDS.source,
+      "g"
+    );
+    return esc.replace(master, function (m, comment, number, keyword) {
+      if (comment) return '<span class="tok-com">' + comment + "</span>";
+      if (number)  return '<span class="tok-num">' + number + "</span>";
+      if (keyword) return '<span class="tok-key">' + keyword + "</span>";
+      return m;
+    });
+  }
+
+  ["s1", "s2", "s3"].forEach(function (id) {
+    var src = document.getElementById("src-" + id).textContent.replace(/^\n/, "");
+    var target = document.querySelector("#" + id + "-code code");
+    target.innerHTML = highlight(src);
+    target.setAttribute("data-raw", src);
+  });
+
+  document.querySelectorAll("[data-copy]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var code = document.querySelector("#" + btn.dataset.copy + " code");
+      navigator.clipboard.writeText(code.getAttribute("data-raw")).then(
+        function () {
+          btn.textContent = "Copiado";
+          setTimeout(function () { btn.textContent = "Copiar"; }, 1600);
+        },
+        function () { btn.textContent = "Falhou"; setTimeout(function () { btn.textContent = "Copiar"; }, 1600); }
+      );
+    });
+  });
+
+  document.querySelectorAll("[data-expand]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var wrap = document.getElementById(btn.dataset.expand);
+      var open = wrap.classList.toggle("codewrap--open");
+      btn.textContent = open ? "Recolher" : "Expandir";
+    });
+  });
+
+  /* ============================================================
+     SISTEMA 1 — presença + luminosidade
+     ============================================================ */
+  var s1 = {
+    led:  document.getElementById("s1-led"),
+    pir:  document.getElementById("s1-pir"),
+    ldr:  document.getElementById("s1-ldr"),
+    val:  document.getElementById("s1-ldr-val"),
+    out:  document.getElementById("s1-out"),
+    claro: false
+  };
+
+  var LIMIAR_ESCURO = 300, LIMIAR_CLARO = 600, HISTERESE = 30;
+  var BRILHO_MAX = 255, BRILHO_MIN = 40;
+
+  function renderS1() {
+    var luz = parseInt(s1.ldr.value, 10);
+    var presenca = s1.pir.checked;
+
+    // histerese, igual ao sketch
+    if (s1.claro) {
+      if (luz < LIMIAR_CLARO - HISTERESE) s1.claro = false;
+    } else {
+      if (luz > LIMIAR_CLARO + HISTERESE) s1.claro = true;
+    }
+
+    var brilho = 0;
+    if (!presenca || s1.claro) {
+      brilho = 0;
+    } else if (luz <= LIMIAR_ESCURO) {
+      brilho = BRILHO_MAX;
+    } else {
+      brilho = Math.round(clamp(
+        map(luz, LIMIAR_ESCURO, LIMIAR_CLARO, BRILHO_MAX, BRILHO_MIN),
+        BRILHO_MIN, BRILHO_MAX
+      ));
+    }
+
+    var ambiente = s1.claro ? "CLARO" : (luz <= LIMIAR_ESCURO ? "ESCURO" : "PENUMBRA");
+
+    s1.led.style.setProperty("--lum", (brilho / 255).toFixed(3));
+    s1.val.textContent = luz;
+    s1.out.innerHTML =
+      "A0 (LDR)   " + pad(luz, 8) + "Ambiente  <b>" + pad(ambiente, 10) + "</b>\n" +
+      "Presenca   " + pad(presenca ? "SIM" : "NAO", 8) +
+      "PWM D9    <b>" + brilho + "</b>";
+  }
+
+  s1.pir.addEventListener("change", renderS1);
+  s1.ldr.addEventListener("input", renderS1);
+  renderS1();
+
+  /* ============================================================
+     SISTEMA 2 — ultrassom + potenciômetro
+     ============================================================ */
+  var s2 = {
+    led:    document.getElementById("s2-led"),
+    dist:   document.getElementById("s2-dist"),
+    distV:  document.getElementById("s2-dist-val"),
+    pot:    document.getElementById("s2-pot"),
+    potV:   document.getElementById("s2-pot-val"),
+    out:    document.getElementById("s2-out"),
+    fase:   false,
+    ultima: 0,
+    intervalo: 0,
+    modo: "off"
+  };
+
+  var PISCA_LENTO = 600, PISCA_RAPIDO = 60;
+  var PISCA_MIN_TELA = 140;   // limite anti-cintilação para a demonstração
+
+  function computeS2() {
+    var distancia = parseFloat(s2.dist.value);
+    var pot = parseInt(s2.pot.value, 10);
+    var limite = Math.round(map(pot, 0, 1023, 5, 50));
+    var zona = Math.floor(limite / 2);
+
+    var estado, intervalo = 0;
+    if (distancia > limite) {
+      s2.modo = "off";
+      estado = "LIVRE";
+    } else if (distancia > zona) {
+      s2.modo = "blink";
+      intervalo = clamp(
+        map(Math.floor(distancia), zona, limite, PISCA_RAPIDO, PISCA_LENTO),
+        PISCA_RAPIDO, PISCA_LENTO
+      );
+      estado = "ALERTA";
+    } else {
+      s2.modo = "on";
+      estado = "PARE";
+    }
+
+    s2.intervalo = Math.round(intervalo);
+    s2.distV.textContent = num(distancia, 1) + " cm";
+    s2.potV.textContent = limite + " cm";
+
+    s2.out.innerHTML =
+      "Limite (pot.)   " + pad(limite + " cm", 10) + "Zona critica  " + pad(zona + " cm", 10) + "\n" +
+      "Distancia       " + pad(num(distancia, 1) + " cm", 10) +
+      "Estado        <b>" + estado + (s2.modo === "blink" ? " · pisca " + s2.intervalo + " ms" : "") + "</b>";
+  }
+
+  function tickS2(now) {
+    if (s2.modo === "off") {
+      s2.led.style.setProperty("--lum", "0");
+      s2.fase = false;
+    } else if (s2.modo === "on") {
+      s2.led.style.setProperty("--lum", "1");
+      s2.fase = true;
+    } else {
+      var periodo = Math.max(s2.intervalo, PISCA_MIN_TELA);
+      if (reduceMotion) {
+        s2.led.style.setProperty("--lum", "0.55");
+      } else {
+        if (now - s2.ultima >= periodo) {
+          s2.ultima = now;
+          s2.fase = !s2.fase;
+        }
+        s2.led.style.setProperty("--lum", s2.fase ? "1" : "0.06");
+      }
+    }
+  }
+
+  s2.dist.addEventListener("input", computeS2);
+  s2.pot.addEventListener("input", computeS2);
+  computeS2();
+
+  /* ============================================================
+     SISTEMA 3 — temperatura + umidade
+     ============================================================ */
+  var s3 = {
+    verde:    document.getElementById("s3-led-v"),
+    amarelo:  document.getElementById("s3-led-a"),
+    vermelho: document.getElementById("s3-led-r"),
+    temp:     document.getElementById("s3-temp"),
+    tempV:    document.getElementById("s3-temp-val"),
+    umid:     document.getElementById("s3-umid"),
+    umidV:    document.getElementById("s3-umid-val"),
+    out:      document.getElementById("s3-out"),
+    tempAlta: false, tempBaixa: false, umidAlta: false, umidBaixa: false,
+    fase: false, ultima: 0, periodo: 800,
+    plano: null
+  };
+
+  var TEMP_MIN = 18, TEMP_MAX = 30, UMID_MIN = 40, UMID_MAX = 80;
+  var HIST_TEMP = 0.5, HIST_UMID = 2;
+
+  function acima(valor, limite, hist, atual) {
+    return atual ? valor > limite - hist : valor > limite + hist;
+  }
+  function abaixo(valor, limite, hist, atual) {
+    return atual ? valor < limite + hist : valor < limite - hist;
+  }
+
+  function computeS3() {
+    var t = parseFloat(s3.temp.value);
+    var u = parseFloat(s3.umid.value);
+
+    s3.tempAlta  = acima(t, TEMP_MAX, HIST_TEMP, s3.tempAlta);
+    s3.tempBaixa = abaixo(t, TEMP_MIN, HIST_TEMP, s3.tempBaixa);
+    s3.umidAlta  = acima(u, UMID_MAX, HIST_UMID, s3.umidAlta);
+    s3.umidBaixa = abaixo(u, UMID_MIN, HIST_UMID, s3.umidBaixa);
+
+    var probT = s3.tempAlta || s3.tempBaixa;
+    var probU = s3.umidAlta || s3.umidBaixa;
+    var estado;
+
+    s3.periodo = (probT && probU) ? 250 : 800;
+
+    if (!probT && !probU) {
+      s3.plano = { verde: "on", amarelo: "off", vermelho: "off" };
+      estado = "ADEQUADO";
+    } else if (probT && probU) {
+      s3.plano = { verde: "off", amarelo: "alt-b", vermelho: "alt-a" };
+      estado = "ALARME: temp " + (s3.tempAlta ? "ALTA" : "BAIXA") +
+               " + umidade " + (s3.umidAlta ? "ALTA" : "BAIXA");
+    } else if (probT) {
+      s3.plano = { verde: "off", amarelo: "off", vermelho: s3.tempAlta ? "on" : "blink" };
+      estado = s3.tempAlta ? "TEMPERATURA ALTA" : "TEMPERATURA BAIXA";
+    } else {
+      s3.plano = { verde: "off", amarelo: s3.umidBaixa ? "on" : "blink", vermelho: "off" };
+      estado = s3.umidBaixa ? "UMIDADE BAIXA" : "UMIDADE ALTA";
+    }
+
+    s3.tempV.textContent = num(t, 1) + " °C";
+    s3.umidV.textContent = Math.round(u) + " %";
+
+    s3.out.innerHTML =
+      "Temp   " + pad(num(t, 1) + " C", 10) + "faixa ideal 18,0–30,0 C\n" +
+      "Umid   " + pad(num(u, 1) + " %", 10) + "faixa ideal 40,0–80,0 %\n" +
+      "Estado <b>" + estado + "</b>";
+  }
+
+  function nivel(modo, fase) {
+    switch (modo) {
+      case "on":    return 1;
+      case "off":   return 0;
+      case "blink": return reduceMotion ? 0.55 : (fase ? 1 : 0.06);
+      case "alt-a": return reduceMotion ? 0.55 : (fase ? 1 : 0.06);
+      case "alt-b": return reduceMotion ? 0.55 : (fase ? 0.06 : 1);
+      default:      return 0;
+    }
+  }
+
+  function tickS3(now) {
+    if (!s3.plano) return;
+    if (!reduceMotion && now - s3.ultima >= s3.periodo) {
+      s3.ultima = now;
+      s3.fase = !s3.fase;
+    }
+    s3.verde.style.setProperty("--lum", String(nivel(s3.plano.verde, s3.fase)));
+    s3.amarelo.style.setProperty("--lum", String(nivel(s3.plano.amarelo, s3.fase)));
+    s3.vermelho.style.setProperty("--lum", String(nivel(s3.plano.vermelho, s3.fase)));
+  }
+
+  s3.temp.addEventListener("input", computeS3);
+  s3.umid.addEventListener("input", computeS3);
+  computeS3();
+
+  /* ---------- laço de animação único ---------- */
+  function frame(now) {
+    tickS2(now);
+    tickS3(now);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
